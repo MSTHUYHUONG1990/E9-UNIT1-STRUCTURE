@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Unit 1 - Structure</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(120deg,#74ebd5,#ACB6E5);
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+}
+h1{text-align:center;}
+input,button{
+    padding:10px;
+    margin:5px;
+    width:100%;
+}
+button{
+    background:#3498db;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+button:hover{background:#2980b9}
+.question{
+    margin:15px 0;
+}
+.result{
+    background:#ecf0f1;
+    padding:10px;
+    border-radius:10px;
+}
+.correct{color:green}
+.wrong{color:red}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+td,th{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+<h1>🎓 Quiz Unit 1 - Structure</h1>
+<input id="name" placeholder="Nhập họ tên">
+<input id="class" placeholder="Nhập lớp">
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quizScreen" style="display:none"></div>
+
+<div class="container" id="resultScreen" style="display:none"></div>
+
+<div class="container">
+<h2>📊 Bảng kết quả</h2>
+<button onclick="clearData()">Xóa bảng</button>
+<table id="table">
+<tr>
+<th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+</tr>
+</table>
+</div>
+
+<script>
+
+const questions = [
+{q:"come back",a:["quay lại","tìm kiếm","đi ra ngoài","chăm sóc"],c:0},
+{q:"cut down on",a:["giảm bớt","trở lại","khám phá","vâng lời"],c:0},
+{q:"find out",a:["tìm ra","đi chơi","chăm sóc","nhắc nhở"],c:0},
+{q:"get on with",a:["hòa thuận với","cắt giảm","đi ra","quan sát"],c:0},
+{q:"go out",a:["đi ra ngoài","trở về","tìm kiếm","tuân luật"],c:0},
+{q:"give advice",a:["đưa lời khuyên","tìm ra","giữ gìn","giảm bớt"],c:0},
+{q:"pass down",a:["truyền lại","đi ra","nhắc nhở","tìm kiếm"],c:0},
+{q:"look around",a:["nhìn xung quanh","trở lại","giảm bớt","chăm sóc"],c:0},
+{q:"look for",a:["tìm kiếm","đi ra","vâng lời","truyền lại"],c:0},
+{q:"obey the law",a:["tuân thủ pháp luật","đi chơi","tìm ra","chăm sóc"],c:0},
+{q:"remind of",a:["gợi nhớ","tìm kiếm","đi ra","giảm"],c:0},
+{q:"take care of",a:["chăm sóc","trở lại","tìm ra","đi chơi"],c:0}
+];
+
+let student={};
+
+function startQuiz(){
+    let name=document.getElementById("name").value;
+    let cls=document.getElementById("class").value;
+    if(!name||!cls){alert("Nhập đủ thông tin");return;}
+    student={name,cls};
+
+    document.getElementById("startScreen").style.display="none";
+    let html="<h2>Bài làm</h2>";
+
+    questions.forEach((q,i)=>{
+        html+=`<div class="question">
+        <b>Câu ${i+1}: ${q.q}</b><br>`;
+        q.a.forEach((ans,j)=>{
+            html+=`<label>
+            <input type="radio" name="q${i}" value="${j}"> ${ans}
+            </label><br>`;
+        });
+        html+="</div>";
+    });
+
+    html+=`<button onclick="submitQuiz()">Nộp bài</button>`;
+    document.getElementById("quizScreen").innerHTML=html;
+    document.getElementById("quizScreen").style.display="block";
+}
+
+function submitQuiz(){
+    let correct=0;
+    let detail="";
+
+    questions.forEach((q,i)=>{
+        let ans=document.querySelector(`input[name=q${i}]:checked`);
+        if(ans && ans.value==q.c){
+            correct++;
+            detail+=`<p class="correct">Câu ${i+1}: Đúng</p>`;
+        }else{
+            detail+=`<p class="wrong">Câu ${i+1}: Sai (Đáp án: ${q.a[q.c]})</p>`;
+        }
+    });
+
+    let score=(correct/questions.length*10).toFixed(1);
+
+    let now=new Date().toLocaleString();
+
+    let data=JSON.parse(localStorage.getItem("quiz"))||[];
+    data.push({name:student.name,cls:student.cls,correct,score,time:now});
+    localStorage.setItem("quiz",JSON.stringify(data));
+
+    document.getElementById("quizScreen").style.display="none";
+    document.getElementById("resultScreen").style.display="block";
+
+    document.getElementById("resultScreen").innerHTML=`
+    <h2>Kết quả</h2>
+    <p>Đúng: ${correct}/${questions.length}</p>
+    <p>Điểm: ${score}</p>
+    ${detail}
+    <button onclick="location.reload()">Làm lại</button>
+    `;
+
+    loadTable();
+}
+
+function loadTable(){
+    let data=JSON.parse(localStorage.getItem("quiz"))||[];
+    let table=document.getElementById("table");
+
+    table.innerHTML=`<tr>
+    <th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+    </tr>`;
+
+    data.forEach((d,i)=>{
+        table.innerHTML+=`
+        <tr>
+        <td>${i+1}</td>
+        <td>${d.name}</td>
+        <td>${d.cls}</td>
+        <td>${d.correct}</td>
+        <td>${d.score}</td>
+        <td>${d.time}</td>
+        </tr>`;
+    });
+}
+
+function clearData(){
+    localStorage.removeItem("quiz");
+    loadTable();
+}
+
+loadTable();
+
+</script>
+
+</body>
+</html>
